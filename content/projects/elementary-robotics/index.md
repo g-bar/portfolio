@@ -1,40 +1,23 @@
 ---
 title: "Elementary"
-description: "Machine Vision Inspection Platform"
+description: "Machine vision inspection platform"
 ---
 
 {{< img src="images/elementary-robotics.png" alt="Elementary" >}}
 
 **Role:** Primary Frontend Developer & Full-Stack Contributor
 
-**Product:** Machine Vision Inspection Platform
+**Stack:** TypeScript, React, Django, PostgreSQL, Redis, WebSockets
 
 ---
 
-## System Overview
+## Overview
 
-A web platform for launching, browsing, and reviewing automated product inspections. The core system utilized machine vision to detect defects on factory production lines. The domain model was structured hierarchically: Organizations contained Products, Products contained Items, and Inspections mapped to a distinct run of Product Items. Hardware cameras published inspection results to a Redis queue for persistent storage and real-time frontend consumption.
+Web platform for launching, browsing, and reviewing machine-vision defect inspections on factory production lines. Organizations contain Products, Products contain Items, and each Inspection tracks a run of Items. Hardware cameras publish results to a Redis queue for storage and live display.
 
-## Technical Stack
+## Contributions
 
-- **Backend:** Django, PostgreSQL
-- **Data Pipeline:** Redis, WebSockets
-- **Frontend:** TypeScript/React, highly-optimized client
-
-## Key Contributions
-
-### High-Throughput Frontend Architecture
-
-Architected and developed the frontend to support the rendering of high-volume live inspection data. Optimized the client to process and display thousands of inspected items per hour without performance degradation.
-
-### Real-Time Data Pipeline
-
-Co-developed the Redis queue integration. Built a dedicated microservice to consume hardware-published camera results from Redis and transmit them to the frontend via WebSockets for live visualization.
-
-### Backend & Schema Engineering
-
-Modified and extended the PostgreSQL database schema and Django backend. Built API endpoints required to support the frontend data consumption requirements.
-
-### Data State Management
-
-Engineered the client data layer to load and seamlessly transition between historical inspection results queried from the PostgreSQL database and live data streamed through WebSockets.
+- Built the React/TypeScript frontend to render thousands of inspected items per hour.
+- Co-developed the Redis queue integration and built a microservice that streams camera results from Redis to the frontend over WebSockets.
+- Extended the PostgreSQL schema and built Django API endpoints to serve inspection data.
+- Built the client data layer to combine historical PostgreSQL queries with live WebSocket streams.

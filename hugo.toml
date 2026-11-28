@@ -13,7 +13,7 @@ enableRobotsTXT = true
 
 [params]
   siteNoIndex = true
-  description = 'Designer & front-end developer building calm, intentional digital experiences.'
+  description = 'Portfolio of Gil Barrios, senior full-stack developer.'
   homeSubtitle = 'Senior Full-stack Developer'
   homeSubtitlePrinter = true
   themeColor = '#494f5c'

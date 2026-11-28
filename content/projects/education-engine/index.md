@@ -1,117 +1,35 @@
 # Open Brain Platform Education Engine
 
-**Role:** Lead Architect & Full Stack Engineer
+**Role:** Lead Architect & Full-Stack Engineer
 
 **Project:** [Open Brain Platform](../open-brain-platform/)
 
-**Tech Stack:** Python, PostgreSQL, React, TypeScript, Redis
+**Stack:** Python, PostgreSQL, React, TypeScript, Redis
 
-**Scope:** Architecture, Backend Systems, Database Design, Frontend
-
----
-
-## Overview
-
-Open Brain is a collaborative platform where users work inside isolated virtual lab environments. Each workspace is backed by a **Project**, which acts as the platform's security boundary and contains datasets, Jupyter notebooks, workflows, experiment results, and other project assets.
-
-Projects are protected by an ACL system with two primary roles:
-
-* **Admin** — Can manage the project and its members.
-* **Member** — Can access and collaborate within the project.
-
-In the standard commercial model, customers subscribed to a plan, created projects, invited collaborators, and purchased compute credits that could be consumed by members of those projects.
-
-The goal of this project was to extend that model for universities.
+**Scope:** Architecture, backend, database design, frontend
 
 ---
 
-## The Education Model
+## Context
 
-Higher education introduced a completely different set of requirements.
+On the Open Brain Platform, users work inside isolated virtual lab workspaces backed by Projects. Each Project is a security boundary holding datasets, Jupyter notebooks, workflows, and results, with two ACL roles: **Admin** (manages the project and members) and **Member** (collaborates inside it).
 
-Instead of users creating their own projects, institutions purchase an **Education Plan** with a fixed number of student seats. Faculty members own a master course project containing notebooks, datasets, workflows, and other teaching material.
+The commercial model assumes individual customers subscribe, create projects, invite collaborators, and buy compute credits. Universities needed a different model: an institution buys an **Education Plan** with a fixed seat count, faculty maintain a master **Template Project** with course materials, and each enrolled student gets an isolated clone of that template for the semester.
 
-Students don't work directly inside the faculty project. When they're assigned a seat, the platform automatically provisions an isolated workspace by cloning the course template into a new project owned by that student.
+I designed and built the Education Engine to replace manual university onboarding with an automated system for seat licensing, workspace provisioning, course windows, credit limits, and semester cleanup.
 
-This model introduced several new concepts:
+## Seat allocation and provisioning
 
-* **Education Plans** define how many students can enroll.
-* **Seats** represent individual student licenses.
-* **Enrollments** track which student owns a seat and their lifecycle throughout the semester.
-* **Template Projects** provide the source material used to provision every student workspace.
+During registration, hundreds of students can enroll at once. Each enrollment allocates a seat from the Education Plan, creates the enrollment record, clones the faculty template (notebooks, workflows, datasets, and config) into an isolated student project, assigns permissions, and initializes compute credits.
 
-The platform also needed to enforce academic policies such as course start dates, enrollment windows, credit consumption limits, seat recovery, and automatic semester expiration.
+I wrapped the enrollment flow in a single PostgreSQL transaction using pessimistic row locks (`SELECT ... FOR UPDATE`). Seat allocation is serialized on the plan rows while unrelated enrollments run concurrently. This prevents race conditions across seat counts, memberships, and provisioned workspaces.
 
-I designed and built the Education Engine to manage this entire lifecycle while integrating cleanly with the existing platform architecture.
+If a student withdraws within a configurable grace period and has used fewer than 50 compute credits, the seat returns to the available pool. Otherwise, the seat stays consumed for the semester.
 
----
+## Time-based access control
 
-## Concurrency-Safe Seat Allocation
+I extended the ACL model with a **Pending** role for students enrolled before a course starts, alongside **Admin** (faculty) and **Member** (active students). On authentication, the backend checks course start dates and promotes eligible **Pending** users to **Member** on the spot. This avoids scheduled bulk updates and enforces the academic calendar immediately.
 
-Assigning a student to a course involved much more than inserting an enrollment record.
+## Scheduled semester cleanup
 
-Each enrollment needed to:
-
-* Allocate an available seat from the Education Plan.
-* Create the student's enrollment.
-* Provision a new project from the faculty template.
-* Grant the correct project permissions.
-* Initialize compute credits and entitlement metadata.
-
-Because registration periods could generate hundreds of concurrent enrollment requests, these operations had to remain consistent even under heavy load.
-
-I implemented the enrollment pipeline as a single PostgreSQL transaction. Critical rows were protected using pessimistic row locking (`SELECT ... FOR UPDATE`), ensuring seat allocation remained serialized while allowing unrelated enrollments to proceed concurrently.
-
-This guaranteed that seat counts, enrollments, project memberships, and provisioning state could never become inconsistent due to race conditions.
-
-Seat recovery introduced additional business logic. If a student withdrew during a configurable grace period and had consumed fewer than 50 compute credits, their seat was automatically returned to the available pool. Otherwise, the seat remained permanently consumed for the remainder of the semester.
-
----
-
-## Time-Based Access Control
-
-The existing ACL model supported project administrators and members, but educational workflows required permissions to change automatically over time.
-
-I extended the authorization model with a third state:
-
-* **Admin** — Faculty members.
-* **Pending** — Students enrolled before the course begins.
-* **Member** — Active students.
-
-Rather than running scheduled database migrations when courses started, the platform evaluates enrollment dates whenever a student authenticates. If the course has started, the user's enrollment is promoted from **Pending** to **Member** and access is granted immediately.
-
-This lazy activation approach eliminated unnecessary bulk updates while ensuring permissions always reflected the current academic schedule.
-
----
-
-## Distributed Background Processing
-
-Academic environments have a well-defined lifecycle. At the end of each semester the platform must revoke project access, expire unused credits, and close enrollments automatically.
-
-I implemented a suite of background workers responsible for these operations.
-
-Since the application could run across multiple Python instances, every scheduled task was coordinated using Redis distributed locks to prevent duplicate execution. Each worker was also designed to be idempotent, allowing jobs to be retried safely without corrupting platform state or credit balances.
-
----
-
-## Automated Workspace Provisioning
-
-Every student receives an independent working environment while faculty maintain a single source of truth for course content.
-
-To support this, I built provisioning services that clone faculty template projects into new student projects during enrollment. The cloning process copies notebooks, workflows, datasets, and project configuration while preserving complete isolation between student workspaces.
-
-This approach ensured every student started with an identical environment without risking changes to the original teaching materials or other students' work.
-
----
-
-## Results
-
-The Education Engine transformed a manual onboarding process into a fully automated platform capability.
-
-Key outcomes included:
-
-* Automated student enrollment and workspace provisioning.
-* Reliable seat allocation during peak registration periods.
-* Time-aware access control with no operational intervention.
-* Automated semester cleanup and credit lifecycle management.
-* A scalable architecture that enabled institutional deployments without increasing operational complexity.
+At semester end, background workers revoke project access, expire unused credits, and close enrollments. Because multiple Python instances run concurrently, workers coordinate via Redis distributed locks to prevent duplicate runs and are written to be idempotent so retries cannot corrupt state or credit balances.

@@ -1,28 +1,32 @@
 ---
 title: "Projects"
-description: "A snapshot of recent work"
+description: "Selected engineering projects."
 ---
 
 ## [Elementary](elementary-robotics/)
 
 {{< img src="images/elementary-robotics.png" alt="Elementary" >}}
 
-A web platform for launching, browsing, and reviewing automated product inspections using machine vision to detect defects on factory production lines. Architected a high-throughput TypeScript/React frontend capable of processing thousands of inspected items per hour, backed by a real-time Redis/WebSocket data pipeline. Built on Django and PostgreSQL with custom API endpoints and a seamless data layer bridging historical and live inspection results.
+Web platform for running and reviewing machine-vision defect inspections on factory lines. Built a React/TypeScript frontend handling thousands of inspected items per hour, a Redis/WebSocket pipeline for live camera streams, and Django/PostgreSQL APIs for historical data.
 
 ## [Subcellular Simulation Web App](subcellular-simulation/)
 
 {{< img src="images/subcellular-simulation.png" alt="Subcellular Simulation" >}}
 
-A web application enabling scientists to define mathematical models and execute high-throughput simulations of molecular networks. Architected on Python and PostgreSQL with a Redis Queue for fault-tolerant async execution, handling up to 10 million data points per simulation. A dynamic PostgreSQL aggregation layer minimizes frontend payload, enabling real-time visualization via a Vue.js interface without performance degradation.
+Web app for defining and running molecular network simulations of up to 10 million data points each. Built with Python, PostgreSQL, Redis Queue, and Vue.js, using PostgreSQL aggregation to keep live charts fast in the browser.
 
 ## [Open Brain Platform](open-brain-platform/)
 
-A web-based environment for the simulation of neuronal circuits. The system utilizes gated workspaces, organized as virtual labs and projects, to control access to specific workflows and datasets, including morphologies, electrical models, and neuronal circuits. An integrated AI agent allows users to query data and automate the configuration and execution of simulations.
+Web platform for simulating neuronal circuits inside access-controlled virtual labs and projects. Includes datasets for morphologies, electrical models, and circuits, plus an AI agent that queries data and runs simulations.
 
 ## [Dynamic UI Generation Framework](python-to-ui-framework/)
 
-Led the standardization of a dynamic UI pipeline directing a cross-functional team of 4 engineers, decoupling UI logic from workflow parameters and achieving organization-wide adoption. Part of the Open Brain Platform.
+Standardized JSON Schema-to-UI pipeline for the Open Brain Platform, led across a team of four engineers and adopted organization-wide.
 
 ## [Open Brain Platform Education Engine](education-engine/)
 
-Designed and built an automated enterprise monetization, entitlement, and environment provisioning system for institutional clients, including concurrency-safe seat allocation, time-gated access control, and distributed background tasks. Part of the Open Brain Platform.
+University licensing and provisioning system for the Open Brain Platform, with concurrency-safe seat allocation, time-based access control, automated workspace cloning, and scheduled semester cleanup.
+
+## [AI UI Navigation Agent](ui-navigation-agent/)
+
+Full-stack frontend tool runtime for the Open Brain Platform, where React components dynamically register live UI actions and state tools so the AI assistant can navigate, highlight controls, and edit active forms directly in the browser.

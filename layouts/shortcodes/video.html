@@ -1,0 +1,4 @@
+{{- $src := .Get "src" -}}
+<video controls autoplay muted loop playsinline preload="metadata" style="display:block;max-width:100%;height:auto;margin:auto;border-radius:4px;">
+  <source src="{{ $src | absURL }}" type="video/mp4">
+</video>
